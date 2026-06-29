@@ -2,25 +2,28 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { BillingApiService } from '../../../core/services/billing-api.service';
+import { SecurityService } from '../../../core/services/security.service';
 import { Invoice } from '../../../core/models/invoice.model';
 import { XofPipe } from '../../../shared/pipes/xof.pipe';
 
 @Component({
   selector: 'app-bills',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, XofPipe],  // ← Ajouter XofPipe ici
+  imports: [CommonModule, ReactiveFormsModule, XofPipe],
   templateUrl: './bills.component.html',
   styleUrls: ['./bills.component.css']
 })
 export class BillsComponent implements OnInit {
   private billingApi = inject(BillingApiService);
+  private securityService = inject(SecurityService);
   private fb = inject(FormBuilder);
 
   invoices = signal<Invoice[]>([]);
   isLoading = signal<boolean>(false);
   error = signal<string>('');
+  successMessage = signal<string>('');
   selectedInvoices = signal<Set<number>>(new Set());
-  walletCode = signal<string>('WLT-0000001');
+  walletCode = signal<string>('');
 
   filterForm: FormGroup;
 
@@ -33,7 +36,13 @@ export class BillsComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loadInvoices();
+    const user = this.securityService.getCurrentUser();
+    if (user && user.user.walletCode) {
+      this.walletCode.set(user.user.walletCode);
+      this.loadInvoices();
+    } else {
+      this.error.set('Aucun code wallet associé à cet utilisateur');
+    }
   }
 
   loadInvoices(): void {
@@ -66,14 +75,15 @@ export class BillsComponent implements OnInit {
     }
     this.selectedInvoices.set(selected);
   }
+
   toggleAll(event: any): void {
-  if (event.target.checked) {
-    const allIds = new Set(this.invoices().map(i => i.id));
-    this.selectedInvoices.set(allIds);
-  } else {
-    this.selectedInvoices.set(new Set());
+    if (event.target.checked) {
+      const allIds = new Set(this.invoices().map(i => i.id));
+      this.selectedInvoices.set(allIds);
+    } else {
+      this.selectedInvoices.set(new Set());
+    }
   }
-}
 
   isSelected(id: number): boolean {
     return this.selectedInvoices().has(id);
@@ -103,6 +113,4 @@ export class BillsComponent implements OnInit {
       setTimeout(() => this.successMessage.set(''), 3000);
     }, 1000);
   }
-
-  successMessage = signal<string>('');
 }

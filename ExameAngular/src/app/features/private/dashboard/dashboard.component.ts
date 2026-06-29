@@ -8,7 +8,7 @@ import { XofPipe } from '../../../shared/pipes/xof.pipe';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink, XofPipe],  // ← Ajouter XofPipe ici
+  imports: [CommonModule, RouterLink, XofPipe],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.css']
 })
@@ -23,8 +23,13 @@ export class DashboardComponent implements OnInit {
 
   ngOnInit(): void {
     const user = this.securityService.getCurrentUser();
-    this.phoneNumber.set('+221779998877');
-    this.loadBalance();
+    if (user && user.user.phoneNumber) {
+      this.phoneNumber.set(user.user.phoneNumber);
+      this.loadBalance();
+    } else {
+      this.error.set('Aucun numéro de téléphone associé à cet utilisateur');
+      this.isLoading.set(false);
+    }
   }
 
   loadBalance(): void {

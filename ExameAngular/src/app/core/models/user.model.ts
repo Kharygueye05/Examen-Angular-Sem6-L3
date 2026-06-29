@@ -4,6 +4,8 @@ export interface User {
     email: string;
     password: string;
     role: UserRole;
+    phoneNumber?: string;
+    walletCode?: string;
 }
 
 export type UserRole = 'CLIENT' | 'AGENT' | 'ADMIN';

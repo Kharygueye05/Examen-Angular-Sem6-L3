@@ -3,17 +3,19 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { WalletApiService } from '../../../core/services/wallet-api.service';
 import { Transaction, TransferRequest } from '../../../core/models/transaction.model';
+import { SecurityService } from '../../../core/services/security.service';
 import { XofPipe } from '../../../shared/pipes/xof.pipe';
 
 @Component({
   selector: 'app-transactions',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, XofPipe],  // ← Ajouter XofPipe ici
+  imports: [CommonModule, ReactiveFormsModule, XofPipe],
   templateUrl: './transactions.component.html',
   styleUrls: ['./transactions.component.css']
 })
 export class TransactionsComponent implements OnInit {
   private walletApi = inject(WalletApiService);
+  private securityService = inject(SecurityService);
   private fb = inject(FormBuilder);
 
   transactions = signal<Transaction[]>([]);
@@ -23,7 +25,7 @@ export class TransactionsComponent implements OnInit {
   showTransferForm = signal<boolean>(false);
 
   transferForm: FormGroup;
-  phoneNumber = signal<string>('+221779998877');
+  phoneNumber = signal<string>('');
 
   constructor() {
     this.transferForm = this.fb.group({
@@ -34,7 +36,11 @@ export class TransactionsComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loadTransactions();
+    const user = this.securityService.getCurrentUser();
+    if (user && user.user.phoneNumber) {
+      this.phoneNumber.set(user.user.phoneNumber);
+      this.loadTransactions();
+    }
   }
 
   loadTransactions(): void {
