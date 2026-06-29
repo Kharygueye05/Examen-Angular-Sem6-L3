@@ -1,0 +1,107 @@
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-file-invoice me-2 text-primary"></i>Factures</h2>
+    <button class="btn btn-success" (click)="paySelected()" [disabled]="selectedInvoices().size === 0 || isLoading()">
+      <i class="fas fa-credit-card me-1"></i>
+      Payer les factures sélectionnées ({{ selectedInvoices().size }})
+      @if (selectedInvoices().size > 0) {
+        <span class="badge bg-light text-dark ms-1">{{ getTotalAmount() | number:'1.0-0' }} XOF</span>
+      }
+    </button>
+  </div>
+
+  @if (successMessage()) {
+    <div class="alert alert-success alert-dismissible fade show">
+      <i class="fas fa-check-circle me-2"></i>{{ successMessage() }}
+      <button type="button" class="btn-close" (click)="successMessage.set('')"></button>
+    </div>
+  }
+
+  @if (error()) {
+    <div class="alert alert-danger alert-dismissible fade show">
+      <i class="fas fa-exclamation-circle me-2"></i>{{ error() }}
+      <button type="button" class="btn-close" (click)="error.set('')"></button>
+    </div>
+  }
+
+  <!-- Filtres -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <div class="row align-items-end">
+        <div class="col-md-3 mb-2">
+          <label class="form-label fw-bold">Fournisseur</label>
+          <select class="form-select" formControlName="provider">
+            <option value="">Tous</option>
+            <option value="ISM">ISM</option>
+            <option value="WOYAFAL">WOYAFAL</option>
+          </select>
+        </div>
+        <div class="col-md-3 mb-2">
+          <label class="form-label fw-bold">Date début</label>
+          <input type="date" class="form-control" formControlName="startDate">
+        </div>
+        <div class="col-md-3 mb-2">
+          <label class="form-label fw-bold">Date fin</label>
+          <input type="date" class="form-control" formControlName="endDate">
+        </div>
+        <div class="col-md-3 mb-2">
+          <button class="btn btn-primary w-100" (click)="onFilter()">
+            <i class="fas fa-filter me-1"></i>Filtrer
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (isLoading() && invoices().length === 0) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+    </div>
+  } @else if (invoices().length === 0) {
+    <div class="text-center py-5">
+      <i class="fas fa-file-invoice fa-3x text-muted mb-3"></i>
+      <p>Aucune facture impayée trouvée</p>
+    </div>
+  } @else {
+    <div class="table-responsive">
+      <table class="table table-hover table-striped">
+        <thead class="table-primary">
+          <tr>
+            <th style="width: 50px;">
+                <input type="checkbox" 
+                    [checked]="selectedInvoices().size === invoices().length && invoices().length > 0"
+                    (change)="toggleAll($event)">
+            </th>
+            <th>Référence</th>
+            <th>Fournisseur</th>
+            <th>Montant</th>
+            <th>Description</th>
+            <th>Date d'échéance</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (invoice of invoices(); track invoice.id) {
+            <tr>
+              <td>
+                <input type="checkbox" [checked]="isSelected(invoice.id)" (change)="toggleInvoice(invoice.id)">
+              </td>
+              <td><span class="badge bg-secondary">{{ invoice.reference }}</span></td>
+              <td><strong>{{ invoice.providerName }}</strong></td>
+              <td><strong class="text-danger">{{ invoice.amount | xof }}</strong></td>
+              <td>{{ invoice.description }}</td>
+              <td>{{ invoice.dueDate | date:'shortDate' }}</td>
+              <td>
+                <span class="badge bg-warning text-dark">
+                  <i class="fas fa-clock me-1"></i>Impayée
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

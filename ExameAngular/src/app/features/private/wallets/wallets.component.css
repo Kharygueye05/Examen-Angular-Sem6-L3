@@ -1,0 +1,11 @@
+.card {
+  border-radius: 12px;
+  border: none;
+}
+.table-responsive {
+  border-radius: 12px;
+  overflow: hidden;
+}
+.table th {
+  font-weight: 600;
+}

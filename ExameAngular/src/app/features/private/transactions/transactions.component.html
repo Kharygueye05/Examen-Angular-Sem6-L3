@@ -1,0 +1,117 @@
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-exchange-alt me-2 text-primary"></i>Transactions</h2>
+    <button class="btn btn-success" (click)="toggleTransfer()">
+      <i class="fas fa-arrow-right me-1"></i>
+      {{ showTransferForm() ? 'Fermer' : 'Nouveau transfert' }}
+    </button>
+  </div>
+
+  @if (successMessage()) {
+    <div class="alert alert-success alert-dismissible fade show">
+      <i class="fas fa-check-circle me-2"></i>{{ successMessage() }}
+      <button type="button" class="btn-close" (click)="successMessage.set('')"></button>
+    </div>
+  }
+
+  @if (error()) {
+    <div class="alert alert-danger alert-dismissible fade show">
+      <i class="fas fa-exclamation-circle me-2"></i>{{ error() }}
+      <button type="button" class="btn-close" (click)="error.set('')"></button>
+    </div>
+  }
+
+  @if (showTransferForm()) {
+    <div class="card shadow-sm mb-4 border-success">
+      <div class="card-header bg-success text-white">
+        <h5 class="mb-0"><i class="fas fa-arrow-right me-2"></i>Effectuer un transfert</h5>
+      </div>
+      <div class="card-body">
+        <form [formGroup]="transferForm" (ngSubmit)="onTransfer()">
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold">Numéro du destinataire</label>
+              <input type="text" class="form-control" placeholder="+221 77 123 45 67" formControlName="receiverPhone">
+              @if (transferForm.get('receiverPhone')?.invalid && transferForm.get('receiverPhone')?.touched) {
+                <div class="text-danger small">Le numéro est requis</div>
+              }
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold">Montant (XOF)</label>
+              <input type="number" class="form-control" placeholder="Montant à transférer" formControlName="amount">
+              @if (transferForm.get('amount')?.invalid && transferForm.get('amount')?.touched) {
+                <div class="text-danger small">Montant valide requis</div>
+              }
+            </div>
+            <div class="col-md-12 mb-3">
+              <label class="form-label fw-bold">Description</label>
+              <input type="text" class="form-control" placeholder="Motif du transfert" formControlName="description">
+            </div>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-success" [disabled]="isLoading()">
+              @if (isLoading()) {
+                <span class="spinner-border spinner-border-sm me-2"></span>
+              }
+              <i class="fas fa-paper-plane me-1"></i>Transférer
+            </button>
+            <button type="button" class="btn btn-secondary" (click)="toggleTransfer()">Annuler</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Historique -->
+  @if (isLoading() && transactions().length === 0) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+    </div>
+  } @else if (transactions().length === 0) {
+    <div class="text-center py-5">
+      <i class="fas fa-exchange-alt fa-3x text-muted mb-3"></i>
+      <p>Aucune transaction trouvée</p>
+    </div>
+  } @else {
+    <div class="table-responsive">
+      <table class="table table-hover table-striped">
+        <thead class="table-primary">
+          <tr>
+            <th>ID</th>
+            <th>Type</th>
+            <th>Montant</th>
+            <th>Frais</th>
+            <th>Description</th>
+            <th>Expéditeur</th>
+            <th>Destinataire</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (transaction of transactions(); track transaction.id) {
+            <tr>
+              <td>{{ transaction.id }}</td>
+              <td>
+                <span class="badge bg-{{ getTransactionTypeClass(transaction.transactionType) }}">
+                  {{ getTransactionTypeLabel(transaction.transactionType) }}
+                </span>
+              </td>
+              <td>
+                <strong class="text-{{ transaction.transactionType === 'DEPOSIT' ? 'success' : transaction.transactionType === 'WITHDRAWAL' ? 'danger' : 'primary' }}">
+                  {{ transaction.amount | xof }}
+                </strong>
+              </td>
+              <td>{{ transaction.fee ? (transaction.fee | number:'1.0-0') + ' XOF' : '-' }}</td>
+              <td>{{ transaction.description || '-' }}</td>
+              <td>{{ transaction.senderPhone || '-' }}</td>
+              <td>{{ transaction.receiverPhone || '-' }}</td>
+              <td>{{ transaction.createdAt | date:'short' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

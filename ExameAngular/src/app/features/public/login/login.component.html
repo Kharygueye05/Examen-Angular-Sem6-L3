@@ -1,0 +1,73 @@
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+      <div class="card shadow">
+        <div class="card-header bg-primary text-white text-center py-3">
+          <h4 class="mb-0">
+            <i class="fas fa-wallet me-2"></i>BadWallet
+          </h4>
+          <small>Connexion à votre espace</small>
+        </div>
+        <div class="card-body p-4">
+          @if (errorMessage) {
+            <div class="alert alert-danger alert-dismissible fade show">
+              <i class="fas fa-exclamation-circle me-2"></i>{{ errorMessage }}
+              <button type="button" class="btn-close" (click)="errorMessage = ''"></button>
+            </div>
+          }
+
+          <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+            <div class="mb-3">
+              <label class="form-label fw-bold">Email</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                <input type="email" 
+                       class="form-control" 
+                       placeholder="exemple@email.com"
+                       formControlName="email"
+                       [class.is-invalid]="loginForm.get('email')?.invalid && loginForm.get('email')?.touched">
+              </div>
+              @if (loginForm.get('email')?.invalid && loginForm.get('email')?.touched) {
+                @if (loginForm.get('email')?.errors?.['required']) {
+                  <div class="text-danger small mt-1">L'email est requis</div>
+                }
+                @if (loginForm.get('email')?.errors?.['email']) {
+                  <div class="text-danger small mt-1">Email invalide</div>
+                }
+              }
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-bold">Mot de passe</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                <input type="password" 
+                       class="form-control" 
+                       placeholder="Votre mot de passe"
+                       formControlName="password"
+                       [class.is-invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+              </div>
+              @if (loginForm.get('password')?.invalid && loginForm.get('password')?.touched) {
+                @if (loginForm.get('password')?.errors?.['required']) {
+                  <div class="text-danger small mt-1">Le mot de passe est requis</div>
+                }
+                @if (loginForm.get('password')?.errors?.['minlength']) {
+                  <div class="text-danger small mt-1">Minimum 6 caractères</div>
+                }
+              }
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2" [disabled]="isLoading">
+              @if (isLoading) {
+                <span class="spinner-border spinner-border-sm me-2"></span>
+              }
+              <i class="fas fa-sign-in-alt me-2"></i>Se connecter
+            </button>
+          </form>
+
+    
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
